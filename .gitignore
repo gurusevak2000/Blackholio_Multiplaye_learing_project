@@ -19,6 +19,10 @@ Client-Unity/crashlytics-build-id.properties
 # ========================
 server-csharp/spacetimedb/bin/
 server-csharp/spacetimedb/obj/
+server-csharp/bin/
+server-csharp/obj/
+*.wasm                          # Compiled WebAssembly modules
+*.wasm.map
 
 # ========================
 # .NET general
@@ -26,7 +30,7 @@ server-csharp/spacetimedb/obj/
 *.user
 *.suo
 .vs/
-*.DS_Store
+.DS_Store                       # Remove duplicate
 
 # ========================
 # OS

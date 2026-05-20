@@ -2,25 +2,70 @@ using SpacetimeDB;
 
 public static partial class Module
 {
-    [SpacetimeDB.Table(Accessor = "Person", Public = true)]
-    public partial struct Person
+    [Table(Name = "config", Public = true)]
+    public partial struct Config
     {
-        public string Name;
+        [PrimaryKey]
+        public string Id;
+        public string world_size;
+    }
+    
+    [Table(Name = "entity", Public = true)]
+    public partial struct Entity
+    {
+        [PrimaryKey, AutoInc]
+        public uint entity_id;
+        public DbVector2 position;
+        public uint mass;
     }
 
-    [SpacetimeDB.Reducer]
-    public static void Add(ReducerContext ctx, string name)
+    [Table(Name = "circle", Public = true)]
+    public partial struct Circle
     {
-        ctx.Db.Person.Insert(new Person { Name = name });
+        [PrimaryKey]
+        public uint entity_id;
+        [SpacetimeDB.Index.BTree]
+        public uint player_id; //player id who owns the circle
+        public DbVector2 direction; //direction of the circle   
+        public float speed; //speed of the circle
+        public ulong last_split_time; //timestamp of last split
     }
 
-    [SpacetimeDB.Reducer]
-    public static void SayHello(ReducerContext ctx)
+    [Table(Name = "Food", Public = true)]
+    public partial struct Food
     {
-        foreach (var person in ctx.Db.Person.Iter())
+        [PrimaryKey]//primary key for the food
+        public uint entity_id;
+    }
+
+    [Table(Name = "player", Public = true)]
+    public partial struct Player
+    {
+        [PrimaryKey]//primary key for the player
+        public Identity identity;
+        [Unique,AutoInc]//unique id for the player
+        public uint player_id;
+        public ulong name;
+    }
+
+    [SpacetimeDB.Type]//this shit is type
+    public partial struct DbVector2
+    {
+        public float x;
+        public float y;
+        public DbVector2(float x, float y)
         {
-            Log.Info($"Hello, {person.Name}!");
+            this.x = x;
+            this.y = y;
         }
-        Log.Info("Hello, World!");
     }
+
+    [Reducer]
+    public static void Debug(ReducerContext ctx)
+    {
+        Log.Info($"This reducer was called by {ctx.Sender}");
+    }
+
 }
+
+

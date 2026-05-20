@@ -1,122 +1,103 @@
-# Feature tracker — Unity MMO
+# Feature tracker — Blackholio
 
-One entry per feature. Write the plan before coding. Tick tasks as you go.
+Plan each feature before coding it. Check off tasks as you go.
 
 ---
 
-## ✅ Core tutorial (complete)
+## ✅ Project setup (complete)
 
-**Status:** Done  
-**What it includes:** Player spawning, real-time movement sync, basic name display  
-**SpacetimeDB tables:** `PlayerComponent`, `Transform`  
-**SpacetimeDB reducers:** `CreatePlayer`, `UpdatePlayerPosition`
+**Status:** Done
+**What it includes:**
+- Unity project with URP and SpacetimeDB package
+- Game_Manager object with NetworkManager
+- SpacetimeDB CLI installed and server module initialized
+- Git initialized, Docs folder created
+
+---
+
+## 🔲 Player spawning and movement
+
+**Status:** In progress (following tutorial)
+**Goal:** A player connects, spawns in the world, and can move around. Other connected players are visible.
+**Done when:** Two Unity instances show each other moving in real time on localhost.
+
+### Server tasks (server-csharp/spacetimedb/Lib.cs)
+- [ ] Define `PlayerComponent` table (identity, username)
+- [ ] Define `PlayerPosition` table (identity, x, y)
+- [ ] Write `CreatePlayer` reducer
+- [ ] Write `UpdatePlayerPosition` reducer
+
+### Client tasks (Client-Unity/)
+- [ ] Run `spacetime generate` → bindings appear in `Assets/autogen/`
+- [ ] Connect NetworkManager to `localhost` in `Game_Manager.cs`
+- [ ] Subscribe to `PlayerComponent` and `PlayerPosition` tables
+- [ ] Spawn a player prefab on connect
+- [ ] Send position updates every frame from `PlayerMovement.cs`
+- [ ] Render other players from table subscription callbacks
+
+### Notes
+- `spacetime generate --lang=csharp --out-dir ../Client-Unity/Assets/autogen`
+- Never manually edit files inside `Assets/autogen/` — they get overwritten on next generate
 
 ---
 
 ## 🔲 Combat system
 
-**Status:** Planned  
-**Goal:** Players can attack each other and lose health. Game has actual conflict.  
-**Approach:** Server-side reducer validates hits. Client sends intent only.  
-**Done when:** Two Unity instances can reduce each other's HP to 0.
+**Status:** Planned
+**Goal:** Players can attack each other and lose health.
+**Done when:** Two players can reduce each other's HP to 0.
 
 ### Tasks
-- [ ] Add `HealthComponent` table column to player entity in Rust module
-- [ ] Write `AttackPlayerReducer` in Rust — validates range, applies damage
-- [ ] Add attack input (Space key) on Unity client
-- [ ] Call reducer from `PlayerCombat.cs` on keypress
-- [ ] Subscribe to health changes on client side
-- [ ] Update health bar UI when value changes
-- [ ] Test with two Unity instances on localhost
+- [ ] Add `health` column to `PlayerComponent` table
+- [ ] Write `AttackPlayer` reducer — validates range, applies damage
+- [ ] Add attack input on client (Space key)
+- [ ] Call reducer from `PlayerCombat.cs`
+- [ ] Update health bar UI on subscription callback
 
 ### Notes
-- Remember: reducer names in Rust are `snake_case`, check generated C# bindings for exact call name
-- Hitbox: start with a simple distance check (e.g. within 2 units), no physics needed yet
+- Reducer name in C# bindings may differ slightly — check `autogen/Reducer.g.cs` for exact method name
+- Start with simple distance check (within 2 units) before adding hitbox physics
 
 ---
 
 ## 🔲 Persistent XP and leveling
 
-**Status:** Planned  
-**Goal:** Character data survives disconnect/reconnect. Player has a reason to keep playing.  
-**Approach:** Add `PlayerCharacter` table in server module. Level-up logic in reducer.  
-**Done when:** Logging out and back in shows same XP and level.
+**Status:** Planned
+**Goal:** Character XP and level survive disconnect and reconnect.
+**Done when:** Log out, log back in, XP and level are the same.
 
 ### Tasks
-- [ ] Add `PlayerCharacter` table (identity, xp, level, stats)
-- [ ] Write `GainXpReducer` — adds XP, triggers level-up if threshold crossed
-- [ ] Subscribe client to own row using identity filter
-- [ ] Display XP bar and level in Unity HUD
-- [ ] Test: earn XP, disconnect, reconnect, verify data persists
-
-### Notes
-- Use `Identity` type as the primary key so each player owns their own row
-- Level curve formula: `xp_needed = level * level * 100` (simple quadratic, adjust later)
-
----
-
-## 🔲 Inventory and loot drops
-
-**Status:** Planned  
-**Goal:** Defeating enemies drops items. Players collect and hold items.  
-**Approach:** Items as ScriptableObjects client-side. `InventoryTable` server-side.  
-**Done when:** Picking up a dropped item adds it to the player's inventory grid.
-
-### Tasks
-- [ ] Create `ItemDefinition` ScriptableObject (id, name, icon, stats)
-- [ ] Build `ItemDatabase` — list of all item SOs, looked up by id
-- [ ] Add `InventoryTable` in server module (identity, item_id, quantity)
-- [ ] Write `PickupItemReducer`
-- [ ] Build inventory grid UI (Unity UI Toolkit or uGUI)
-- [ ] Test: item appears in world, player walks over it, appears in inventory
+- [ ] Add `xp` and `level` columns to `PlayerComponent`
+- [ ] Write `GainXp` reducer with level-up logic
+- [ ] Subscribe client to own row using Identity filter
+- [ ] Show XP bar and level number in HUD
 
 ---
 
 ## 🔲 Enemy AI (server-simulated)
 
-**Status:** Planned  
-**Goal:** World has hostile NPCs. Gives combat a target beyond other players.  
-**Approach:** Enemy state stored in SpacetimeDB. Server ticks move/attack logic. Client interpolates visuals.  
-**Done when:** Enemies spawn, patrol, chase players within range, and deal damage.
+**Status:** Planned
+**Goal:** Hostile NPCs exist in the world and chase/attack players.
+**Done when:** Enemy spawns, patrols, chases player within range, deals damage.
 
 ### Tasks
-- [ ] Add `EnemyTable` (id, position, health, state, target)
-- [ ] Write `EnemyTickReducer` — runs on a scheduled interval server-side
-- [ ] Implement FSM states: Idle → Patrol → Chase → Attack
-- [ ] Subscribe client to `EnemyTable`, spawn prefabs and interpolate positions
-- [ ] Wire enemy attacks to player `HealthComponent`
-- [ ] Test: enemy chases and damages player
+- [ ] Define `EnemyComponent` table (id, position, health, state)
+- [ ] Write `EnemyTick` reducer on a scheduled interval
+- [ ] Implement FSM: Idle → Patrol → Chase → Attack
+- [ ] Subscribe client to `EnemyComponent`, spawn and interpolate prefabs
 
 ---
 
 ## 🔲 Networked health bars and nameplates
 
-**Status:** Planned  
-**Goal:** Every player has a visible name and HP bar above their character.  
-**Approach:** World-space Canvas per character. Bound to SpacetimeDB subscription.  
-**Done when:** Damage dealt to any player is visually reflected on their nameplate in real time.
+**Status:** Planned
+**Goal:** Every player shows name and HP bar above their character, visible to all clients.
+**Done when:** Damage dealt to Player A is reflected on Player B's screen in real time.
 
 ### Tasks
-- [ ] Create `PlayerNameplate` prefab (World Space Canvas, name text, HP slider)
-- [ ] Attach to player prefab, set to face camera (billboard script)
-- [ ] Bind HP slider value to player's `HealthComponent` subscription update
-- [ ] Test with two clients: damage one, verify the other sees the bar drop
-
----
-
-## 🔲 Hit feedback (VFX and screen shake)
-
-**Status:** Planned  
-**Goal:** Attacks feel impactful. "Game feel" polish.  
-**Approach:** Object-pooled damage numbers, Cinemachine impulse on hit, particle prefab.  
-**Done when:** Getting hit shows a floating damage number, a particle burst, and a small camera shake.
-
-### Tasks
-- [ ] Create `DamageNumber` prefab (TextMeshPro, animates up and fades)
-- [ ] Build `DamageNumberPool` using Unity's object pooling system
-- [ ] Add `CinemachineImpulseSource` to player, trigger on damage received
-- [ ] Create hit particle prefab, spawn via `VFXManager` singleton
-- [ ] Test: all three effects trigger on hit
+- [ ] Create nameplate prefab (World Space Canvas, TextMeshPro, HP slider)
+- [ ] Add billboard script (always faces camera)
+- [ ] Bind HP value to subscription update callback
 
 ---
 
