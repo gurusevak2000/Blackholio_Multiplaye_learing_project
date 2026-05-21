@@ -22,22 +22,24 @@ Plan each feature before coding it. Check off tasks as you go.
 **Done when:** Two Unity instances show each other moving in real time on localhost.
 
 ### Server tasks (server-csharp/spacetimedb/Lib.cs)
-- [ ] Define `PlayerComponent` table (identity, username)
-- [ ] Define `PlayerPosition` table (identity, x, y)
-- [ ] Write `CreatePlayer` reducer
-- [ ] Write `UpdatePlayerPosition` reducer
+- [x] Define core tables (Entity, Circle, Food, Player, Config) — see `Lib.cs`
+- [x] `Connect` reducer on client connect
+- [ ] Write movement / split reducers (tutorial next steps)
+- [ ] Write `UpdatePlayerPosition` reducer (or equivalent)
 
-### Client tasks (Client-Unity/)
-- [ ] Run `spacetime generate` → bindings appear in `Assets/autogen/`
-- [ ] Connect NetworkManager to `localhost` in `Game_Manager.cs`
-- [ ] Subscribe to `PlayerComponent` and `PlayerPosition` tables
+### Client tasks (Client-unity/)
+- [x] Run `spacetime generate` → bindings in `Assets/SpacetimeDB/`
+- [x] Connect to `127.0.0.1:3000` in `GameManager.cs` + `SpacetimeDBNetworkManager`
+- [x] Subscribe to all tables on connect (`SubscribeToAllTables`)
+- [ ] Subscribe to specific tables with row callbacks (spawn/update/delete)
 - [ ] Spawn a player prefab on connect
 - [ ] Send position updates every frame from `PlayerMovement.cs`
 - [ ] Render other players from table subscription callbacks
 
 ### Notes
-- `spacetime generate --lang=csharp --out-dir ../Client-Unity/Assets/autogen`
-- Never manually edit files inside `Assets/autogen/` — they get overwritten on next generate
+- `spacetime generate --lang csharp --out-dir ../Client-unity/Assets/SpacetimeDB`
+- Never manually edit files inside `Assets/SpacetimeDB/*.g.cs` — they get overwritten on next generate
+- See `Docs/bugs.md` for SDK version mismatches and `0.0.0.0` vs `127.0.0.1` connection issues
 
 ---
 

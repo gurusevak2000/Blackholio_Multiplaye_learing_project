@@ -23,7 +23,7 @@ Built as a learning project during MCA Semester 1, University of Mumbai.
 
 ```
 blackholio/
-├── Client-Unity/       # Unity project (scenes, scripts, packages)
+├── Client-unity/       # Unity project (scenes, scripts, packages)
 ├── server-csharp/      # SpacetimeDB C# server module
 │   └── spacetimedb/    # Lib.cs — tables and reducers go here
 └── Docs/               # Project documentation
@@ -55,11 +55,11 @@ blackholio/
 
 2. **Generate C# client bindings in Unity**
    ```bash
-   spacetime generate --lang=csharp --out-dir ../Client-Unity/Assets/autogen
+   spacetime generate --lang csharp --out-dir ../Client-unity/Assets/SpacetimeDB
    ```
 
 3. **Open Unity project**
-   - Open Unity Hub → Add → select `Client-Unity/` folder
+   - Open Unity Hub → Add → select `Client-unity/` folder
    - Open `SampleScene`
    - Press Play
 
@@ -74,10 +74,11 @@ blackholio/
 - [x] Server module initialized (`spacetime init --lang=csharp`)
 - [x] Docs folder set up
 - [x] Git initialized
-- [ ] First table defined in Lib.cs
-- [ ] First reducer written
-- [ ] Client bindings generated
-- [ ] Player spawning working
+- [x] Tables defined in `Lib.cs` (Config, Entity, Circle, Food, Player, DbVector2)
+- [x] `Connect` reducer (client-connected lifecycle)
+- [x] Client bindings generated (`Assets/SpacetimeDB/`)
+- [x] Unity connects to local DB and subscribes to all tables
+- [ ] Player spawning / movement in scene
 
 ---
 

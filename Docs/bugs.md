@@ -97,4 +97,77 @@ Alternative: Update `spacetime.json` to `"server": "local"` for local developmen
 spacetime call --server local blackholio debug
 ```
 
+---
+
+## ✅ Bug: Unity compile errors — `WithModuleName` and `AuthToken.GetTokenKey`
+
+**Date:** 21/05/2026
+**Status:** Fixed
+
+**What happened:** After adding `GameManager.cs` from the SpacetimeDB Unity tutorial, Unity showed:
+- `CS1061: 'DbConnectionBuilder<DbConnection>' does not contain a definition for 'WithModuleName'`
+- `CS0117: 'AuthToken' does not contain a definition for 'GetTokenKey'`
+**Expected:** Project compiles and connects using the tutorial connection code.
+**Root cause:** **Version / API mismatch on my side.** The tutorial was written for an older SpacetimeDB C# SDK. The installed package (`com.clockworklabs.spacetimedbsdk` from GitHub) renamed `WithModuleName` → `WithDatabaseName`. I also copied code that called `AuthToken.GetTokenKey()`, but in the Unity build of the SDK that method is **private** — the public API is `AuthToken.Token` and `AuthToken.SaveToken()`.
+**Fix:**
+- Replaced `.WithModuleName(MODULE_NAME)` with `.WithDatabaseName(MODULE_NAME)`.
+- Replaced `PlayerPrefs.HasKey(AuthToken.GetTokenKey())` with `!string.IsNullOrEmpty(AuthToken.Token)`.
+- Removed invalid `using SpacetimeDB.Auth;` (that namespace does not exist).
+
+---
+
+## ✅ Bug: Invalid `using SpacetimeDB.Auth`
+
+**Date:** 21/05/2026
+**Status:** Fixed
+
+**What happened:** Added `using SpacetimeDB.Auth;` while trying to fix the `AuthToken` errors.
+**Expected:** Compiler finds `AuthToken` and related types.
+**Root cause:** **My mistake while guessing fixes.** There is no `SpacetimeDB.Auth` namespace in the SDK. `AuthToken` lives in `SpacetimeDB`, which was already imported.
+**Fix:** Deleted the extra `using` line.
+
+---
+
+## ✅ Bug: WebSocket failed — client connected to `0.0.0.0:3000`
+
+**Date:** 21/05/2026
+**Status:** Fixed
+
+**What happened:** Unity compiled, but on Play the console showed:
+- `SpacetimeDBClient: Connecting to ws://0.0.0.0:3000 blackholio`
+- `Failed to connect to SpacetimeDB: ... Addresses 0.0.0.0 (IPv4) and ::0 (IPv6) are unspecified addresses. You cannot use them as target address.`
+**Expected:** Client connects to the local SpacetimeDB server started with `spacetime start`.
+**Root cause:** **Confused server address with client address.** `spacetime start` logs `listening on 0.0.0.0:3000` — that means the **server** accepts connections on all interfaces. Unity is a **client** and cannot connect *to* `0.0.0.0`; .NET rejects it. I copied `http://0.0.0.0:3000` into `SERVER_URL` in `GameManager.cs` because it matched the terminal output.
+**Fix:** Changed `SERVER_URL` to `http://127.0.0.1:3000` (same machine as `spacetime start`). Keep server running and publish module before Play:
+```bash
+spacetime start
+spacetime publish --server local blackholio
+```
+
+---
+
+## ⚠️ Bug: “The referenced script (Unknown) on this Behaviour is missing!” (×2)
+
+**Date:** 21/05/2026
+**Status:** Open / separate from SpacetimeDB connection
+
+**What happened:** Unity showed two warnings about missing scripts on scene objects when entering Play mode. SpacetimeDB connection errors appeared at the same time, so it looked like one big failure.
+**Expected:** No missing-script warnings in the Console.
+**Root cause:** **Likely unrelated to SpacetimeDB.** In `SampleScene`, missing references are often on **URP camera / 2D light** components (e.g. Universal Additional Camera Data) when the render pipeline package or scene template is out of sync — not on `GameManager` (which still ran and attempted the WebSocket connect). May also happen after renaming scripts (`Game_Manager` vs `GameManager`) if scene GUIDs are stale.
+**Fix (to try):** Select **Main Camera** (and any object with “Missing Script”) → remove missing component → re-add the correct URP component, or fix **Project Settings → Graphics** so URP is assigned. Re-attach `GameManager` on the `Game_Manager` object if that component shows Missing.
+
+---
+
+## Known SpacetimeDB gotchas — SDK version vs tutorial (added 21/05/2026)
+
+### Tutorial code vs installed SDK
+**Symptom:** `WithModuleName`, `GetTokenKey`, or `SpacetimeDB.Auth` do not compile.
+**Cause:** Tutorial/docs written for an older client API; GitHub package uses `WithDatabaseName` and Unity `AuthToken.Token`.
+**Fix:** Match the installed SDK in `Library/PackageCache/com.clockworklabs.spacetimedbsdk/.../src/`, not an old blog snippet.
+
+### Client URL must not be `0.0.0.0`
+**Symptom:** WebSocket error about “unspecified addresses” / `hostNameOrAddress` when connecting.
+**Cause:** `0.0.0.0` is for **server bind**, not for **client connect**.
+**Fix:** Use `http://127.0.0.1:3000` or `http://localhost:3000` in `GameManager.cs`.
+
 --- 

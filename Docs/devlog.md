@@ -61,11 +61,27 @@ Written for viva, portfolio, and my future confused self.
 - Reducer names follow kebab-case/lowercase conventions on the server side, regardless of C# naming
 - The CLI workflow requires: start server → publish module → then call reducers
 
+### Unity client connection (same week)
+- Generated C# bindings into `Client-unity/Assets/SpacetimeDB/` (`spacetime generate --lang csharp`)
+- Renamed `Game_Manager.cs` → `GameManager.cs` (same `GameManager` class, scene object still named `Game_Manager`)
+- Wired `GameManager.cs`: connect to local server, save auth token, subscribe to all tables on connect
+- Fixed SDK API mismatch: `WithDatabaseName` (not `WithModuleName`), `AuthToken.Token` (not `GetTokenKey()`)
+- Fixed client URL: `http://127.0.0.1:3000` (not `0.0.0.0` — that address is only for the server listening)
+
+### What was hard (Unity)
+- Tutorial code did not match the GitHub SpacetimeDB Unity package (API renamed in newer SDK).
+- Copied `0.0.0.0:3000` from `spacetime start` logs into Unity — client cannot connect to that address.
+- Two “Missing Script” warnings on scene camera (URP); separate from SpacetimeDB — still open.
+
+### What I learned (Unity)
+- Server bind address (`0.0.0.0`) ≠ client connect address (`127.0.0.1`).
+- Bindings live under `Assets/SpacetimeDB/` after generate; do not hand-edit `*.g.cs` files.
+- `SpacetimeDBNetworkManager` on the same GameObject as `GameManager` is required for WebSocket `FrameTick` in Play mode.
+
 ### What's next
-- Define `PlayerComponent` table in `Lib.cs` (with identity and username fields)
-- Write `CreatePlayer` reducer to handle player registration
-- Run `spacetime generate` to create C# bindings in Unity
-- Test player creation via CLI and verify table subscription in client
+- Fix missing URP scripts on Main Camera if warnings persist
+- Spawn player visuals from `Entity` / `Circle` / `Player` table callbacks
+- Player movement reducer + client input
 - Build player movement and synchronization
 
 ---
