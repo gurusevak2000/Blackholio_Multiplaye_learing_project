@@ -9,7 +9,8 @@ Client-unity/Build/
 Client-unity/Builds/
 Client-unity/UserSettings/
 Client-unity/.vsconfig
-Client-unity/.plastic/          # Unity Plastic SCM local state
+Client-unity/.plastic/
+**/.plastic/
 
 # Legacy path casing (keep if folder was renamed)
 Client-Unity/Library/
